@@ -10,7 +10,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
 main{max-width:1100px;margin:0 auto;padding:20px 14px 40px}
-h1{font-size:1.5rem;margin:0}
+h1{font-size:1.5rem;margin:0;cursor:pointer;user-select:none}
 .sub{color:var(--mut);font-size:.85rem;margin:4px 0 14px}
 .bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
 input[type=search],select{padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}
@@ -43,7 +43,7 @@ a.db{font-size:.8rem;color:var(--ac);text-decoration:none;white-space:nowrap}
 </head>
 <body>
 <main>
-<h1>🎲 스팀 보드게임 정보</h1>
+<h1 id="ttl" title="클릭하면 모든 옵션 초기화">🎲 스팀 보드게임 정보</h1>
 <p class="sub"><span id="upd">불러오는 중…</span> · 가격은 원화(₩)</p>
 <div class="bar">
 <input type="search" id="q" placeholder="게임 이름 검색 (한글/영문)">
@@ -96,6 +96,7 @@ function render(){
  }).join(""):'<tr><td colspan="8" class="empty">조건에 맞는 게임이 없습니다.</td></tr>';
 }
 ["q","s","fs","fk","fp","fb","fu"].forEach(id=>$(id).addEventListener("input",e=>{if(id==="fu"&&$("fu").checked)$("fb").checked=false;if(id==="fb"&&$("fb").checked)$("fu").checked=false;render()}));
+$("ttl").addEventListener("click",()=>{$("q").value="";$("s").value="n";["fs","fk","fp","fb","fu"].forEach(id=>$(id).checked=false);open.clear();render();window.scrollTo({top:0,behavior:"smooth"})});
 $("tb").addEventListener("click",e=>{const b=e.target.closest(".pb");if(!b)return;const id=b.dataset.id;open.has(id)?open.delete(id):open.add(id);render()});
 Promise.all([fetch("games.json").then(r=>{const lm=r.headers.get("Last-Modified");if(lm)ADD=fmt(new Date(lm))||ADD;return r.json()}),fetch("prices.json?t="+Date.now()).then(r=>r.json())]).then(([G,P])=>{
  R=G.map(x=>{const p=P.items[x.id]||{},rv=p.rv||"0";if(!RV[rv]&&rv[0]==="u")RV[rv]=["사용자 평가 "+rv.slice(1)+"개",1,"no"];PL[x.id]=x.p;return{id:x.id,e:x.e,k:x.k||x.e,ko:x.ko,pt:x.p.length?1:0,rv,d:p.d||"",i:p.i===undefined?"S":p.i,f:+p.f||0,c:+p.c||0}});
@@ -103,4 +104,3 @@ Promise.all([fetch("games.json").then(r=>{const lm=r.headers.get("Last-Modified"
 </script>
 </body>
 </html>
- 
